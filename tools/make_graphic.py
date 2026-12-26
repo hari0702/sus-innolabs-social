@@ -53,34 +53,38 @@ lg = cairo.LinearGradient(M, 0, M + 260, 0)
 lg.add_color_stop_rgb(0, *CYAN); lg.add_color_stop_rgb(0.5, *BLUE); lg.add_color_stop_rgb(1, *PURPLE)
 c.set_source(lg); rrect(M, 385, 260, 8, 4); c.fill()
 
-items = [(str(i+1), t) for i, t in enumerate(cfg["items"][:3])]
+items = [(str(i+1), t) for i, t in enumerate(cfg["items"][:4])]
 y0 = 450
+STEP = 125 if len(items) <= 3 else 112
+BH = 100 if len(items) <= 3 else 92
 for i, (n, label) in enumerate(items):
-    y = y0 + i * 125
-    c.set_source_rgba(1, 1, 1, 0.06); rrect(M, y, W - 2 * M, 100, 22); c.fill()
-    c.set_source_rgba(*CYAN, 0.35); c.set_line_width(2); rrect(M, y, W - 2 * M, 100, 22); c.stroke()
+    y = y0 + i * STEP
+    c.set_source_rgba(1, 1, 1, 0.06); rrect(M, y, W - 2 * M, BH, 22); c.fill()
+    c.set_source_rgba(*CYAN, 0.35); c.set_line_width(2); rrect(M, y, W - 2 * M, BH, 22); c.stroke()
     cg = cairo.LinearGradient(M + 30, y + 20, M + 90, y + 80)
     cg.add_color_stop_rgb(0, *BLUE); cg.add_color_stop_rgb(1, *PURPLE)
-    c.set_source(cg); c.arc(M + 60, y + 50, 30, 0, 2 * math.pi); c.fill()
+    c.set_source(cg); c.arc(M + 60, y + BH / 2, 30, 0, 2 * math.pi); c.fill()
     font("Bold", 34); ext = c.text_extents(n)
-    c.set_source_rgb(*WHITE); c.move_to(M + 60 - ext[4] / 2, y + 62); c.show_text(n)
-    text(M + 115, y + 63, label, WHITE, "Bold", 40)
+    c.set_source_rgb(*WHITE); c.move_to(M + 60 - ext[4] / 2, y + BH / 2 + 12); c.show_text(n)
+    text(M + 115, y + BH / 2 + 13, label, WHITE, "Bold", 40)
 
-# backoff timeline
 ty = 905
-c.set_source_rgba(*MUTED, 0.5); c.set_line_width(3)
-c.move_to(M, ty); c.line_to(W - M, ty); c.stroke()
-random.seed(7)
-x = M + 20
-gaps = [70, 140, 280, 520]
-pts = [x]
-for gp in gaps:
-    x += gp * random.uniform(0.85, 1.12)
-    pts.append(x)
-for i, px in enumerate(pts):
-    col = [CYAN, CYAN, BLUE, BLUE, PURPLE][i]
-    c.set_source_rgb(*col); c.arc(px, ty, 15, 0, 2 * math.pi); c.fill()
-text(M, ty + 62, cfg["caption"], MUTED, "Regular", 30)
+if len(items) <= 3 and cfg.get("timeline", True):
+    # backoff timeline
+    ty = 905
+    c.set_source_rgba(*MUTED, 0.5); c.set_line_width(3)
+    c.move_to(M, ty); c.line_to(W - M, ty); c.stroke()
+    random.seed(7)
+    x = M + 20
+    gaps = [70, 140, 280, 520]
+    pts = [x]
+    for gp in gaps:
+        x += gp * random.uniform(0.85, 1.12)
+        pts.append(x)
+    for i, px in enumerate(pts):
+        col = [CYAN, CYAN, BLUE, BLUE, PURPLE][i]
+        c.set_source_rgb(*col); c.arc(px, ty, 15, 0, 2 * math.pi); c.fill()
+text(M, (ty + 62) if len(items) <= 3 else 985, cfg["caption"], MUTED, "Regular", 30)
 
 # footer
 c.set_source_rgba(1, 1, 1, 0.12); c.rectangle(M, 1045, W - 2 * M, 2); c.fill()
